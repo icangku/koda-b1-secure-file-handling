@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.koda.tiket.common.aspect.TrackExecutionTime;
 import com.koda.tiket.config.TicketProperties;
 import com.koda.tiket.exception.InvalidTicketRequestException;
 import com.koda.tiket.exception.TicketRuleValidationException;
@@ -21,12 +22,18 @@ public class TicketService {
   private final TicketRepository repo;
   private final TicketProperties properties;
 
+  public Optional<Ticket> findByIdViaSelfInvocation(long id) {
+    return this.findById(id);
+  }
+
+  @TrackExecutionTime
   public Optional<Ticket> findById(long id) {
     if (id <= 0)
       throw new InvalidTicketRequestException("id <=0");
     return repo.findById(id);
   }
 
+  @TrackExecutionTime
   public TicketPage findPage(long afterId, int size) {
     if (afterId < 0) {
       throw new InvalidTicketRequestException("Must be positive");
@@ -45,6 +52,7 @@ public class TicketService {
     return new TicketPage(tickets, nextCursor);
   }
 
+  @TrackExecutionTime
   public Optional<Ticket> update(long id, String name, BigDecimal price, int stock) {
     validateId(id);
     validatePrice(price);
@@ -52,11 +60,13 @@ public class TicketService {
     return repo.update(replacement);
   }
 
+  @TrackExecutionTime
   public boolean deleteById(long id) {
     validateId(id);
     return repo.deleteById(id);
   }
 
+  @TrackExecutionTime
   public Ticket create(String name, BigDecimal price, int stock) {
     validatePrice(price);
     String normalizedName = normalizeName(name);
